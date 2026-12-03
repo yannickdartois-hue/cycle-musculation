@@ -6,13 +6,9 @@ Cycle de musculation de 9 séances (1 h 10 de pratique), en binômes, dans la sa
 | Fichier | Rôle |
 |---|---|
 | `index.html` | l'écran de cours (fabriqué par `mon-eps/atelier/ecran-de-cours/construire.py musculation` : ne pas modifier à la main) |
-| `outils.html` | l'outil complet (bouton « Préparer » et « Outils ») : séances imprimables, nuage de mots, calculette, mobiles, ateliers, sécurité, évaluation, sources |
+| `outils.html` | l'outil complet (bouton « Préparer » et « Outils ») : séances imprimables, échelle commune, calculette, mobiles, ateliers, sécurité, évaluation, sources |
 | `muscu-donnees.js` | séances, ateliers, matériel, mobiles, échelle de ressentis, sécurité et calculs. **Même fichier que dans `musculation-eleves`** : le modifier ici puis le recopier tel quel. |
-| `jsqr.js` | lecture des QR « Mots » des téléphones |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png`, `polices/` | hors ligne et installation |
-
-## Nuage de mots
-Chaque binôme montre le QR « Mots » de l'appli élève ; l'iPad le scanne dans Outils › Nuage de mots. Aucun nom n'est transmis, seulement les mots. La transmission en direct par Grist n'est pas branchée en v1.0 (voir le cahier des charges).
 
 ## Installation
 1. Dépôt `cycle-musculation`, *Settings → Pages → Deploy from a branch → main / (root)*.
