@@ -139,7 +139,7 @@ const ecrireL = (k, v) => {try{localStorage.setItem(k, JSON.stringify(v))}catch(
 const jourISO = () => {const d = new Date();return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")};
 $("#ver").textContent = MUSCU_VERSION;
 
-/* ---------- Lecture des QR « MUS » des téléphones (mots, défi) ---------- */
+/* ---------- Lecture des QR « MUS » des téléphones (mots) ---------- */
 function b64urlToBytes(s){s = s.replace(/-/g, "+").replace(/_/g, "/");while(s.length % 4)s += "=";const b = atob(s), u = new Uint8Array(b.length);for(let i = 0;i < b.length;i++)u[i] = b.charCodeAt(i);return u}
 async function decoderQR(txt){
   const m = /^MUS([01]):([A-Za-z0-9_-]+)$/.exec(String(txt || "").trim());if(!m)throw new Error("Ce QR ne vient pas de l'appli musculation.");
@@ -150,7 +150,7 @@ async function decoderQR(txt){
 let flux = null;
 function scanner(onObjet){
   const v = document.createElement("div");v.className = "scan";
-  v.innerHTML = `<video playsinline muted></video><div class="msg">Vise le QR « Mots et défi » du téléphone.</div><button class="bt2" type="button">Terminé</button>`;
+  v.innerHTML = `<video playsinline muted></video><div class="msg">Vise le QR « Mots » du téléphone.</div><button class="bt2" type="button">Terminé</button>`;
   document.body.appendChild(v);
   const video = v.querySelector("video"), msg = v.querySelector(".msg"), c = document.createElement("canvas"), x = c.getContext("2d", {willReadFrequently:true});
   let vus = new Set(), fini = false;
@@ -180,26 +180,11 @@ function recevoirMots(o){
   const [n, k] = nuageDuJour();const id = o.b || Math.random().toString(36).slice(2);
   if(n[k].binomes.includes(id + (o.s || "")))return "déjà reçu";
   n[k].binomes.push(id + (o.s || ""));(o.debut || []).forEach(m => n[k].debut.push(m));(o.fin || []).forEach(m => n[k].fin.push(m));
-  ecrireL(KN, n);if(o.defi)recevoirDefi(o);return `${(o.debut || []).length + (o.fin || []).length} mots reçus${o.defi ? ", défi équipe " + o.defi.e : ""}`;
+  ecrireL(KN, n);return `${(o.debut || []).length + (o.fin || []).length} mots reçus`;
 }
 const KE = "mu-echelle";
 function echelleClasse(){return lireL(KE, {})}
 function echelleHTMLclasse(){const e = echelleClasse();return `<div class="ech">${ECHELLE.map(([n, t, d, c]) => `<div style="background:${c}"><b>${n}</b><span><b>${esc(t)}</b> ${esc(d)}${(e[n] || []).map(m => `<em>${esc(m)}</em>`).join("")}</span></div>`).join("")}</div>`}
-
-/* ---------- Défi 10 RM par équipes ---------- */
-const EQUIPES = {A:["Équipe A","#1d4ed8"], B:["Équipe B","#be185d"], C:["Équipe C","#b45309"], D:["Équipe D","#0f766e"]};
-const COEF_QUALITE = 5;   // 1 point de qualité = 5 kg dans le score
-const KD = "mu-defi";
-function recevoirDefi(o){
-  const d = lireL(KD, {}), k = jourISO();d[k] = d[k] || {};const id = (o.b || "") + "|" + o.defi.e;
-  d[k][id] = {e:o.defi.e, kg:+o.defi.kg || 0, q:+o.defi.q || 0};ecrireL(KD, d);return "défi équipe " + o.defi.e;
-}
-function totauxDefi(){
-  const d = lireL(KD, {})[jourISO()] || {}, t = {};
-  Object.keys(EQUIPES).forEach(e => t[e] = {kg:0, q:0, n:0});
-  Object.values(d).forEach(x => {if(t[x.e]){t[x.e].kg += x.kg;t[x.e].q += x.q;t[x.e].n++}});
-  return t;
-}
 
 /* ---------- Onglets ---------- */
 /* S1 : documents de mise en place du circuit (PDF gardés hors ligne) */
@@ -211,7 +196,7 @@ const T = {
    ${s.fiches.map(f => `<div class="fiche"><h4><span class="cat">${esc(f.cat)}</span>${esc(f.titre)} · ${f.duree} min</h4><p class="small">${esc(f.dispo)}</p>${f.roles ? `<p class="small"><b>Rôles.</b> ${esc(f.roles)}</p>` : ""}<ol>${(f.deroul || []).map(d => `<li>${esc(d)}</li>`).join("")}</ol>${f.crit ? `<p class="small"><b>Critère.</b> ${esc(f.crit)}</p>` : ""}${f.reussite ? `<p class="small"><b>Réussi si</b> ${esc(f.reussite)}</p>` : ""}${f.moins || f.plus ? `<div class="var">${f.moins ? `<p><b>− Plus facile.</b> ${esc(f.moins)}</p>` : "<p></p>"}${f.plus ? `<p><b>+ Plus difficile.</b> ${esc(f.plus)}</p>` : "<p></p>"}</div>` : ""}</div>`).join("")}
    <p class="small"><b>Bilan.</b> ${esc(s.bilan)}</p>${s.pronote ? `<div class="pronote noprint"><p class="small"><b>Pour Pronote.</b> ${esc(s.pronote.contenu)}</p><p class="small">${esc(s.pronote.retenir)}</p><button class="bt2 clair" type="button" data-copier="${s.id}">📋 Copier pour Pronote</button></div>` : ""}</section>`).join("")],
  nuage:["Nuage de mots", () => {const [n, k] = nuageDuJour();return `<h2>Nuage de mots de la classe</h2>
-   <p class="aide">S1 : début et fin d'échauffement. S2 : première et dernière série du test. Chaque binôme montre le QR « Mots et défi » de son téléphone en fin de séance ; tu peux aussi ajouter un mot à la main.</p>
+   <p class="aide">S1 : début et fin d'échauffement. S2 : première et dernière série du test. Chaque binôme montre le QR « Mots » de son téléphone en fin de séance ; tu peux aussi ajouter un mot à la main.</p>
    <p class="rang noprint"><button class="bt2" type="button" data-scan>📷 Scanner les téléphones</button><input id="mot" placeholder="Ajouter un mot" maxlength="30"><select id="mom"><option value="debut">Début (léger)</option><option value="fin">Fin (dur)</option></select><button class="bt2 clair" type="button" data-ajmot>Ajouter</button></p>
    <h3>Début · effort léger</h3><div class="nuage">${nuageHTML(n[k].debut, "")}</div>
    <h3>Fin · effort dur</h3><div class="nuage">${nuageHTML(n[k].fin, "f")}</div>
@@ -220,11 +205,6 @@ const T = {
    <p class="rang noprint"><input id="motE" placeholder="Mot à ranger" maxlength="30" list="motsL"><datalist id="motsL">${[...new Set(n[k].debut.concat(n[k].fin).map(m => String(m).toLowerCase()))].map(m => `<option value="${esc(m)}">`).join("")}</datalist><select id="nivE">${ECHELLE.map(e => `<option value="${e[0]}">${e[0]} · ${esc(e[1])}</option>`).join("")}</select><button class="bt2 clair" type="button" data-ajE>Ranger</button><button class="bt2 clair" type="button" data-videE>Vider l'échelle</button></p>
    ${echelleHTMLclasse()}
    <p class="noprint"><button class="bt2 clair" type="button" data-videN>Vider le nuage du jour</button></p>`}],
- defi:["Défi 10 RM", () => {const t = totauxDefi();const sc = e => Math.round(t[e].kg + COEF_QUALITE * t[e].q);const cl = Object.keys(EQUIPES).sort((a, b) => sc(b) - sc(a));
-   return `<h2>Défi 10 RM par équipes (S2 et S3)</h2><p class="aide">Score = kilos soulevés (meilleure charge à 10 répétitions de chaque élève, sur les ateliers testés) + ${COEF_QUALITE} × les points de qualité (séries sans No REP, montée progressive ; − 1 par faute). Chaque binôme montre son QR « Mots et défi ».</p>
-   <p class="rang noprint"><button class="bt2" type="button" data-scan>📷 Scanner les téléphones</button></p>
-   <div class="equipes">${cl.map((e, i) => `<div class="eq" style="background:${EQUIPES[e][1]}"><h3>${i === 0 && sc(e) > 0 ? "🏆 " : ""}${EQUIPES[e][0]}</h3><div class="gros">${sc(e)}</div><small>${Math.round(t[e].kg)} kg · ${t[e].q} points de qualité · ${t[e].n} binôme(s)</small></div>`).join("")}</div>
-   <h3 class="noprint">Saisie à la main</h3><p class="rang noprint"><select id="eqM">${Object.keys(EQUIPES).map(e => `<option>${e}</option>`).join("")}</select><input id="kgM" type="number" inputmode="decimal" placeholder="kg" style="width:110px"><input id="qM" type="number" inputmode="numeric" placeholder="qualité" style="width:110px"><button class="bt2 clair" type="button" data-ajD>Ajouter</button><button class="bt2 clair" type="button" data-videD>Remettre à zéro</button></p>`}],
  calculette:["Calculette", () => `<h2>Calculette des charges</h2>
    <div class="card"><p class="rang"><label>Charge max <input id="cm" type="number" inputmode="decimal" style="width:120px"> kg</label><label>Support <select id="sup">${Object.entries(SUPPORTS).filter(([k, s]) => s.disques || s.fixes).map(([k, s]) => `<option value="${k}">${esc(s.nom)}</option>`).join("")}</select></label></p>
    <p class="rang small"><b>Ou à partir d'une série :</b> <input id="ch" type="number" inputmode="decimal" placeholder="charge" style="width:110px"> kg × <input id="rp" type="number" inputmode="numeric" placeholder="rép." style="width:90px"> répétitions (3 à 10)</p><div id="calc"></div></div>`],
@@ -273,13 +253,11 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-t]");if(b){aller(b.dataset.t);scrollTo(0, 0);return}
   const x = e.target.closest("[data-export]");if(x){exporter(x);return}
   const cp = e.target.closest("[data-copier]");if(cp){copierPronote(cp);return}
-  if(e.target.closest("[data-scan]")){scanner(o => o.t === "defi" ? recevoirDefi(o) : recevoirMots(o));return}
+  if(e.target.closest("[data-scan]")){scanner(o => recevoirMots(o));return}
   if(e.target.closest("[data-ajmot]")){const m = $("#mot").value.trim();if(!m)return;const [n, k] = nuageDuJour();n[k][$("#mom").value].push(m);ecrireL(KN, n);aller("nuage");return}
   if(e.target.closest("[data-videN]")){if(!confirm("Vider le nuage de mots d'aujourd'hui ?"))return;const n = lireL(KN, {});delete n[jourISO()];ecrireL(KN, n);aller("nuage");return}
   if(e.target.closest("[data-ajE]")){const m = $("#motE").value.trim().toLowerCase();if(!m)return;const ech = echelleClasse(), v = +$("#nivE").value;Object.keys(ech).forEach(k => ech[k] = ech[k].filter(x => x !== m));(ech[v] = ech[v] || []).push(m);ecrireL(KE, ech);aller("nuage");return}
   if(e.target.closest("[data-videE]")){if(!confirm("Vider l'échelle commune ?"))return;ecrireL(KE, {});aller("nuage");return}
-  if(e.target.closest("[data-ajD]")){recevoirDefi({b:"main" + Date.now(), defi:{e:$("#eqM").value, kg:parseFloat($("#kgM").value) || 0, q:parseInt($("#qM").value, 10) || 0}});aller("defi");return}
-  if(e.target.closest("[data-videD]")){if(!confirm("Remettre le défi d'aujourd'hui à zéro ?"))return;const d = lireL(KD, {});delete d[jourISO()];ecrireL(KD, d);aller("defi");return}
 });
 aller((location.hash.match(/^#tab-(\w+)/) || [])[1]);
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
