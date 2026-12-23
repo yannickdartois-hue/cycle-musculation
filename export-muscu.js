@@ -31,7 +31,7 @@ function sectionSeance(s,i){
   B.push({t:'p',label:'Question de bilan avec les élèves :',x:s.bilan});
   if(s.enjeux)B.push({t:'p',label:'Enjeux :',x:s.enjeux});
   if(m){B.push({t:'p',label:'Sensation attendue ('+m.nom+') :',x:m.attendu});
-    B.push({t:'p',label:'Ressenti visé :',x:m.ressenti[0]+' à '+m.ressenti[1]+' sur l’échelle de 10.'});
+    B.push({t:'p',label:'Réserve visée :',x:reserveVisee(MOB_S[s.id])+' répétitions propres encore possibles.'});
     B.push({t:'p',label:'Exécution :',x:m.exec+'.'})}
   if(s.id==='S9')EVAL.afl1.forEach(([nom,pts,items])=>B.push({t:'p',label:'AFL1 · '+nom+' ('+pts+' pts) :',x:items.join(', ')+'.'}));
   B.push({t:'h',x:'Objectif de la séance'});
